@@ -1,0 +1,14 @@
+{
+  "id": "RULE-003",
+  "name": "Cross-Site Scripting (XSS) Signature",
+  "description": "Detects script injection, event handlers, and javascript pseudoprotocol patterns in payloads.",
+  "severity": "HIGH",
+  "mitre_technique": "T1190",
+  "mitre_tactic": "Initial Access",
+  "event_type": "web_request",
+  "conditions": {
+    "payload_regex": "(?i)(<script\\b|javascript:|onerror\\s*=|onload\\s*=|eval\\s*\\(|alert\\s*\\()"
+  },
+  "action": "alert_and_throttle",
+  "enabled": true
+}

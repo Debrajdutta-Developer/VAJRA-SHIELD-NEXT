@@ -1,0 +1,15 @@
+{
+  "id": "RULE-006",
+  "name": "Unauthorized Privilege Escalation Attempt",
+  "description": "Detects attempts by low-privileged identities to invoke admin or sensitive RBAC actions.",
+  "severity": "CRITICAL",
+  "mitre_technique": "T1078",
+  "mitre_tactic": "Privilege Escalation",
+  "event_type": "rbac_access",
+  "conditions": {
+    "action": "permission_denied",
+    "required_role": "admin"
+  },
+  "action": "alert_and_notify",
+  "enabled": true
+}

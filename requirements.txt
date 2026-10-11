@@ -1,0 +1,5 @@
+# VAJRA-SHIELD-NEXT Dependencies
+# Zero-dependency core relies on Python standard library for maximum reliability.
+# Optional/development tooling:
+PyYAML>=6.0.1
+pytest>=8.0.0

@@ -1,0 +1,14 @@
+{
+  "id": "RULE-004",
+  "name": "Path Traversal / Arbitrary File Read",
+  "description": "Detects directory escape sequences (../, ..\\, /etc/passwd, %2e%2e%2f) in URI or parameter inputs.",
+  "severity": "HIGH",
+  "mitre_technique": "T1083",
+  "mitre_tactic": "Discovery",
+  "event_type": "web_request",
+  "conditions": {
+    "payload_regex": "(?i)(\\.\\./|\\.\\.\\\\|%2e%2e%2f|%2e%2e/|/etc/(passwd|shadow)|c:\\\\windows\\\\system32)"
+  },
+  "action": "quarantine_ip",
+  "enabled": true
+}

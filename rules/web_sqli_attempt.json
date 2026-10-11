@@ -1,0 +1,14 @@
+{
+  "id": "RULE-002",
+  "name": "SQL Injection Pattern Detected",
+  "description": "Detects classic and blind SQL injection syntax signatures in HTTP request parameters.",
+  "severity": "CRITICAL",
+  "mitre_technique": "T1190",
+  "mitre_tactic": "Initial Access",
+  "event_type": "web_request",
+  "conditions": {
+    "payload_regex": "(?i)(\\bunion\\s+select\\b|'\\s+or\\s+'1'='1|--|;\\s*drop\\s+table|information_schema|waitfor\\s+delay)"
+  },
+  "action": "quarantine_ip",
+  "enabled": true
+}

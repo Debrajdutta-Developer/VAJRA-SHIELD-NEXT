@@ -1,0 +1,16 @@
+{
+  "id": "RULE-001",
+  "name": "Authentication Brute-Force Activity",
+  "description": "Detects high-frequency failed login attempts against user accounts.",
+  "severity": "HIGH",
+  "mitre_technique": "T1110",
+  "mitre_tactic": "Credential Access",
+  "event_type": "auth_login",
+  "conditions": {
+    "action": "login_failed",
+    "threshold": 5,
+    "window_seconds": 60
+  },
+  "action": "quarantine_ip",
+  "enabled": true
+}

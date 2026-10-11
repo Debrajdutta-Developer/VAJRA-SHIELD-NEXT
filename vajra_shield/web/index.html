@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>VAJRA-SHIELD-NEXT — Security Operations Platform</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body class="theme-dark">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="app-header" role="banner">
+    <div class="header-container">
+      <div class="branding">
+        <span class="logo-shield" aria-hidden="true">🛡️</span>
+        <h1 class="logo-title">VAJRA-SHIELD-NEXT</h1>
+        <span class="badge badge-sec">SOC Engine</span>
+      </div>
+
+      <nav class="nav-actions" aria-label="User and System Navigation">
+        <div id="auth-status-bar" role="status" aria-live="polite">
+          <span id="user-display">Not authenticated</span>
+          <button id="btn-auth-action" class="btn btn-sm btn-outline" type="button" aria-haspopup="dialog">Log In</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main" role="main">
+    <!-- Top Telemetry Row -->
+    <section class="telemetry-grid" role="region" aria-label="System Security Telemetry">
+      <div class="card metric-card" role="region" aria-labelledby="metric-health-title">
+        <h2 id="metric-health-title" class="metric-label">System Health</h2>
+        <div id="stat-health" class="metric-value status-ok" aria-live="polite">HEALTHY</div>
+        <p class="metric-meta">Core Services Operational</p>
+      </div>
+
+      <div class="card metric-card" role="region" aria-labelledby="metric-events-title">
+        <h2 id="metric-events-title" class="metric-label">Ingested Events</h2>
+        <div id="stat-events" class="metric-value" aria-live="polite">0</div>
+        <p class="metric-meta">Multi-Format Pipeline</p>
+      </div>
+
+      <div class="card metric-card" role="region" aria-labelledby="metric-alerts-title">
+        <h2 id="metric-alerts-title" class="metric-label">Active Alerts</h2>
+        <div id="stat-alerts" class="metric-value status-warn" aria-live="polite">0</div>
+        <p class="metric-meta">Correlated Threats</p>
+      </div>
+
+      <div class="card metric-card" role="region" aria-labelledby="metric-quarantine-title">
+        <h2 id="metric-quarantine-title" class="metric-label">Quarantined Hosts</h2>
+        <div id="stat-quarantine" class="metric-value status-danger" aria-live="polite">0</div>
+        <p class="metric-meta">Active Mitigations</p>
+      </div>
+
+      <div class="card metric-card" role="region" aria-labelledby="metric-audit-title">
+        <h2 id="metric-audit-title" class="metric-label">Audit Log Integrity</h2>
+        <div id="stat-audit" class="metric-value status-ok" aria-live="polite">VERIFIED</div>
+        <p class="metric-meta">SHA-256 Chained Hash</p>
+      </div>
+    </section>
+
+    <!-- Main Operational Workspace Grid -->
+    <div class="dashboard-columns">
+      <!-- Left Column: Active Alerts and Triage -->
+      <section class="col-main" role="region" aria-labelledby="alerts-section-title">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="alerts-section-title" class="card-title">Threat Alerts &amp; Triage</h2>
+            <button id="btn-refresh-alerts" class="btn btn-sm btn-secondary" type="button" aria-label="Refresh threat alerts list">Refresh</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table" aria-label="Threat alerts table">
+              <thead>
+                <tr>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Title / Rule</th>
+                  <th scope="col">MITRE Technique</th>
+                  <th scope="col">Source IP</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table-body" aria-live="polite">
+                <tr>
+                  <td colspan="6" class="text-center text-muted">No active alerts. Ingest security events to analyze threats.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ingest Event Simulator Form -->
+        <div class="card mt-4">
+          <div class="card-header">
+            <h2 id="ingest-form-title" class="card-title">Security Event Ingestion Console</h2>
+          </div>
+          <form id="form-event-ingest" aria-labelledby="ingest-form-title" class="p-3">
+            <div class="form-group">
+              <label for="ingest-format-select">Event Format:</label>
+              <select id="ingest-format-select" class="form-control" name="format">
+                <option value="json">Structured JSON (RFC 8259)</option>
+                <option value="syslog">Syslog (RFC 5424 / RFC 3164)</option>
+                <option value="cef">Common Event Format (CEF)</option>
+                <option value="web">Web Access / WAF Combined Log</option>
+              </select>
+            </div>
+
+            <div class="form-group mt-2">
+              <label for="ingest-payload-text">Raw Security Event Payload:</label>
+              <textarea id="ingest-payload-text" class="form-control code-font" rows="3" placeholder='{"event_type": "web_request", "source_ip": "198.51.100.42", "raw_data": "GET /api?query=union select 1--", "severity": "CRITICAL"}' required></textarea>
+            </div>
+
+            <div class="form-actions mt-3">
+              <button id="btn-submit-ingest" type="submit" class="btn btn-primary">Ingest &amp; Analyze</button>
+              <span id="ingest-feedback" class="feedback-msg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Column: Host Quarantine and Audit Verification -->
+      <aside class="col-side" role="region" aria-labelledby="quarantine-section-title">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="quarantine-section-title" class="card-title">Quarantined Hosts</h2>
+            <button id="btn-refresh-quarantine" class="btn btn-sm btn-secondary" type="button" aria-label="Refresh quarantine list">Refresh</button>
+          </div>
+          <div class="p-3">
+            <ul id="quarantine-list" class="item-list" aria-live="polite">
+              <li class="text-muted">No hosts actively quarantined.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h2 id="audit-section-title" class="card-title">Tamper-Evident Audit Chain</h2>
+          </div>
+          <div class="p-3">
+            <p class="text-sm">Cryptographic verification checks hash links across all historical security decisions from genesis to tip.</p>
+            <button id="btn-verify-audit" class="btn btn-outline w-100" type="button">Run Cryptographic Audit Check</button>
+            <div id="audit-verify-result" class="mt-3 p-2 text-sm code-box" role="status" aria-live="polite">
+              Awaiting verification check.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Login Modal Dialog -->
+  <dialog id="modal-auth" class="modal-dialog" aria-labelledby="modal-auth-title" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-auth-title" class="modal-title">VAJRA-SHIELD Operator Login</h2>
+        <button id="btn-modal-close" type="button" class="btn-close" aria-label="Close login dialog">&times;</button>
+      </div>
+      <form id="form-login" class="p-3">
+        <div class="form-group">
+          <label for="login-username">Username:</label>
+          <input type="text" id="login-username" class="form-control" autocomplete="username" required>
+        </div>
+        <div class="form-group mt-2">
+          <label for="login-password">Password:</label>
+          <input type="password" id="login-password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <div class="form-actions mt-4">
+          <button type="submit" class="btn btn-primary w-100">Authenticate</button>
+        </div>
+        <div id="login-error-msg" class="feedback-error mt-2" role="alert" aria-live="assertive"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <footer class="app-footer" role="contentinfo">
+    <p>&copy; VAJRA-SHIELD-NEXT — Production-Minded Defensive Cybersecurity Engineering.</p>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

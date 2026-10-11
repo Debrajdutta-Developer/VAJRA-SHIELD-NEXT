@@ -1,0 +1,81 @@
+name: project-layer-checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  inspect-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Detect layers, run available checks, and suggest missing tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python - <<'PY' > /tmp/layers.json
+          import json, os
+          from pathlib import Path
+          skip={'.git','node_modules','vendor','.venv','venv','dist','build','coverage'}
+          files=[]
+          for root,dirs,names in os.walk('.'):
+              dirs[:]=[d for d in dirs if d not in skip]
+              files.extend(Path(root)/n for n in names)
+          names={p.name for p in files}; paths=[p.as_posix().lower() for p in files]
+          # Inspect only bounded, text-like source/config files. Never print their contents.
+          evidence='\n'.join(paths)
+          allowed={'.py','.js','.jsx','.ts','.tsx','.mjs','.cjs','.go','.rs','.java','.kt','.php','.rb','.dart','.sql','.prisma','.json','.yaml','.yml','.toml','.xml','.cs','.tf','.md'}
+          for p in files:
+              try:
+                  if p.suffix.lower() in allowed and p.stat().st_size <= 256_000:
+                      evidence += '\n' + p.read_text(encoding='utf-8', errors='ignore').lower()
+              except (OSError, UnicodeError):
+                  pass
+          frontend=bool(names & {'index.html','vite.config.js','vite.config.ts','next.config.js','next.config.ts','angular.json','svelte.config.js','nuxt.config.ts'}) or any('/components/' in x or '/pages/' in x or '/app/' in x for x in paths) or any(t in evidence for t in ('react-dom','vue.createapp','@angular/core','svelte'))
+          backend=bool(names & {'manage.py','main.go','go.mod','cargo.toml','pom.xml','composer.json'}) or any(x.endswith(('/routes.py','/server.ts','/server.js','/app.py','/main.py')) or '/api/' in x for x in paths) or any(t in evidence for t in ('fastapi(','flask(','express(','fastify(','gin-gonic','springframework.web','asp.net core'))
+          database=any(x.endswith(('.sql','.prisma')) for x in paths) or any(t in evidence for t in ('alembic','migrations/','schema.prisma','sequelize','typeorm','sqlalchemy','django/db','psycopg','sqlite3','postgresql','mysql2','knex('))
+          storage=any(t in evidence for t in ('boto3','aws-sdk/client-s3','s3client','minio','cloudinary','firebase/storage','supabase/storage','upload','objectstorage','blobstorage','azure.storage.blobs','google.cloud.storage'))
+          print(json.dumps({'frontend':frontend,'backend':backend,'database':database,'storage':storage,'package': 'package.json' in names,'requirements':'requirements.txt' in names or 'pyproject.toml' in names,'sql':any(x.endswith('.sql') for x in paths)}))
+          PY
+          FRONTEND=$(python -c "import json;print(str(json.load(open('/tmp/layers.json'))['frontend']).lower())")
+          BACKEND=$(python -c "import json;print(str(json.load(open('/tmp/layers.json'))['backend']).lower())")
+          DATABASE=$(python -c "import json;print(str(json.load(open('/tmp/layers.json'))['database']).lower())")
+          STORAGE=$(python -c "import json;print(str(json.load(open('/tmp/layers.json'))['storage']).lower())")
+          echo '## Project layer test report' >> "$GITHUB_STEP_SUMMARY"
+          echo '| Layer | Detection | Checks / next steps |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$FRONTEND" == true ]]; then
+            echo '| Frontend | Detected | Running configured build/test scripts when available |' >> "$GITHUB_STEP_SUMMARY"
+            if [[ -f package.json ]]; then
+              npm install --ignore-scripts --no-audit --no-fund
+              if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then npm run build; else echo 'NOT RUN: no npm build script; add a production build check.' >> "$GITHUB_STEP_SUMMARY"; fi
+              if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then npm test; else echo 'NOT RUN: no npm test script; add component/UI tests (e.g. Vitest/Playwright as appropriate).' >> "$GITHUB_STEP_SUMMARY"; fi
+            else
+              echo 'NOT RUN: frontend detected but no package.json; configure the native framework build/test commands.' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else echo '| Frontend | NOT APPLICABLE | No recognizable frontend entrypoints detected |' >> "$GITHUB_STEP_SUMMARY"; fi
+          if [[ "$BACKEND" == true ]]; then
+            echo '| Backend/API | Detected | Language-specific CI runs available unit tests; add API/authz/input-validation tests if missing |' >> "$GITHUB_STEP_SUMMARY"
+            if [[ -f requirements.txt || -f pyproject.toml ]]; then
+              python -m pip install -q pytest
+              if find . -type f \( -name 'test_*.py' -o -name '*_test.py' \) -not -path './.git/*' -print -quit | grep -q .; then pytest -q; else echo 'NOT RUN: no Python test files; add endpoint, authorization, validation, and error-path tests.' >> "$GITHUB_STEP_SUMMARY"; fi
+            fi
+          else echo '| Backend/API | NOT APPLICABLE | No recognizable backend entrypoints detected |' >> "$GITHUB_STEP_SUMMARY"; fi
+          if [[ "$DATABASE" == true ]]; then
+            echo '| Database | Detected | SQL lint is run by language CI when SQL files exist; add migration, constraints, rollback, transaction, and backup/restore tests. Live DB integration is NOT RUN unless a test database is explicitly configured. |' >> "$GITHUB_STEP_SUMMARY"
+            if [[ -f package.json ]] && node -e "const p=require('./package.json');process.exit(p.scripts?.['test:db']?0:1)"; then npm install --ignore-scripts --no-audit --no-fund; npm run test:db; else echo 'NOT RUN: no recognized test:db script/test database configuration; add an isolated disposable test database and a test:db command.' >> "$GITHUB_STEP_SUMMARY"; fi
+          else echo '| Database | NOT APPLICABLE | No recognizable schema/migration/ORM evidence detected |' >> "$GITHUB_STEP_SUMMARY"; fi
+          if [[ "$STORAGE" == true ]]; then
+            echo '| File/object storage | Detected | Add tests for upload/download, file size/type validation, authorization, tenant isolation, signed URL expiry, and deletion. Live provider integration is NOT RUN without explicit test credentials. |' >> "$GITHUB_STEP_SUMMARY"
+            if [[ -f package.json ]] && node -e "const p=require('./package.json');process.exit(p.scripts?.['test:storage']?0:1)"; then npm install --ignore-scripts --no-audit --no-fund; npm run test:storage; else echo 'NOT RUN: no test:storage script; add a mock-based suite and optional isolated provider integration test.' >> "$GITHUB_STEP_SUMMARY"; fi
+          else echo '| File/object storage | NOT APPLICABLE | No recognizable storage integration evidence detected |' >> "$GITHUB_STEP_SUMMARY"; fi
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo 'These results are detection-based. Review false positives/negatives and do not treat NOT RUN as PASS.' >> "$GITHUB_STEP_SUMMARY"

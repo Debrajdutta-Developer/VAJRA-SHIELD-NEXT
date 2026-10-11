@@ -1,0 +1,22 @@
+{
+  "name": "vajra-shield-next",
+  "version": "1.0.0",
+  "description": "Production-Minded Next-Generation Cybersecurity Platform",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node scripts/test-ui.js",
+    "lint": "node scripts/lint.js",
+    "test:db": "node scripts/test-db.js",
+    "test:storage": "node scripts/test-storage.js"
+  },
+  "keywords": [
+    "cybersecurity",
+    "siem",
+    "soc",
+    "threat-detection",
+    "audit-trail"
+  ],
+  "author": "Security Engineering",
+  "license": "Apache-2.0"
+}

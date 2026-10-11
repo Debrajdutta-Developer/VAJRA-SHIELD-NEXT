@@ -1,0 +1,16 @@
+{
+  "id": "RULE-005",
+  "name": "Horizontal / Vertical Port Sweep",
+  "description": "Detects high-velocity network probe connection attempts across multiple ports from single host.",
+  "severity": "MEDIUM",
+  "mitre_technique": "T1046",
+  "mitre_tactic": "Discovery",
+  "event_type": "network_flow",
+  "conditions": {
+    "action": "connection_rejected",
+    "threshold": 10,
+    "window_seconds": 30
+  },
+  "action": "quarantine_ip",
+  "enabled": true
+}

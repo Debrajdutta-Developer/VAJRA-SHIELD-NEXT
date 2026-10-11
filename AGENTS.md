@@ -1,0 +1,14 @@
+# Project requirements
+- Inspect existing architecture before changing it; preserve working features.
+- Implement real functionality; do not fabricate metrics, records, integrations, or success states.
+- Build an accessible, responsive interface suited to the product.
+- Keep credentials out of source control; use environment variables or secret managers.
+- Validate inputs server-side and use parameterized database access.
+- Enforce authorization on every protected operation and test denied access.
+- Use least privilege, secure session handling, CSRF protection where applicable, and rate limits where appropriate.
+- Detect frontend, backend/API, database, and file/object-storage layers from the actual repository.
+- Add and run layer-specific tests: frontend build/accessibility/basic UI tests; backend unit/API/authz/input-validation tests; database migration/schema/constraint/transaction tests; storage upload/download/size/type/access-control tests.
+- If a layer or integration credentials are missing, report NOT APPLICABLE or NOT RUN and suggest the exact next test/configuration; never claim it passed.
+- Add project-specific tests; label unsupported checks NOT RUN rather than passed.
+- Document setup, environment variables, migrations, tests, and known limitations.
+- Do not claim perfect or complete security; disclose remaining risks.

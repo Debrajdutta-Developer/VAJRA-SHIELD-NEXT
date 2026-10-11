@@ -1,0 +1,17 @@
+{
+  "id": "RULE-007",
+  "name": "Command and Control Periodic Beaconing",
+  "description": "Detects outbound connection patterns matching automated bot/beacon interval jitter.",
+  "severity": "HIGH",
+  "mitre_technique": "T1071",
+  "mitre_tactic": "Command and Control",
+  "event_type": "network_egress",
+  "conditions": {
+    "action": "outbound_connection",
+    "threshold": 6,
+    "window_seconds": 60,
+    "periodic_interval_seconds": 10
+  },
+  "action": "alert_and_quarantine",
+  "enabled": true
+}
