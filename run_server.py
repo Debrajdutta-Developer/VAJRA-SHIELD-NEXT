@@ -54,7 +54,7 @@ def main() -> int:
         admin_pass = args.password or secrets.token_urlsafe(16)
         try:
             app.create_user(args.username, admin_pass, "admin")
-            logger.info("Created admin user '%s' with password: %s", args.username, admin_pass)
+            logger.info("Created admin user '%s' successfully.", args.username)
         except Exception as e:
             logger.warning("User creation note: %s", e)
         if args.init_db:

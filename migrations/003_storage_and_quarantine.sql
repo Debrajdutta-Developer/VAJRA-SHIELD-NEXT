@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS quarantined_ips (
     quarantined_by TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_quarantine_expires ON quarantined_ips(expires_at);
+CREATE INDEX IF NOT EXISTS idx_quarantine_expires ON quarantined_ips (expires_at);
 
 CREATE TABLE IF NOT EXISTS storage_objects (
     id TEXT PRIMARY KEY,
@@ -24,4 +24,4 @@ CREATE TABLE IF NOT EXISTS storage_objects (
     created_at TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_storage_tenant ON storage_objects(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_storage_tenant ON storage_objects (tenant_id);

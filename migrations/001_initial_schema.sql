@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
     is_active INTEGER NOT NULL DEFAULT 1
 );
 
-CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
 
 CREATE TABLE IF NOT EXISTS security_events (
     id TEXT PRIMARY KEY,
@@ -35,9 +35,9 @@ CREATE TABLE IF NOT EXISTS security_events (
     created_at TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_events_timestamp ON security_events(timestamp);
-CREATE INDEX IF NOT EXISTS idx_events_source_ip ON security_events(source_ip);
-CREATE INDEX IF NOT EXISTS idx_events_event_type ON security_events(event_type);
+CREATE INDEX IF NOT EXISTS idx_events_timestamp ON security_events (timestamp);
+CREATE INDEX IF NOT EXISTS idx_events_source_ip ON security_events (source_ip);
+CREATE INDEX IF NOT EXISTS idx_events_event_type ON security_events (event_type);
 
 CREATE TABLE IF NOT EXISTS audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -51,4 +51,4 @@ CREATE TABLE IF NOT EXISTS audit_log (
     entry_hash TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_audit_seq ON audit_log(sequence_num);
+CREATE INDEX IF NOT EXISTS idx_audit_seq ON audit_log (sequence_num);
