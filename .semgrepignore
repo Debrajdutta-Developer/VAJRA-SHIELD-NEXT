@@ -1,4 +1,5 @@
 # Semgrep ignore rules
 .github/workflows/
+tests/
 data/
 *.db

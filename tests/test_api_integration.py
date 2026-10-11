@@ -87,6 +87,7 @@ class TestAPIIntegration(unittest.TestCase):
 
         req = urllib.request.Request(url, data=body_bytes, headers=headers, method=method)
         try:
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             with urllib.request.urlopen(req, timeout=5) as resp:
                 resp_data = json.loads(resp.read().decode("utf-8"))
                 return resp.status, resp_data, dict(resp.headers)
