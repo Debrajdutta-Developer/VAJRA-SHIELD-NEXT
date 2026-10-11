@@ -12,16 +12,16 @@ from vajra_shield.auth.sessions import SessionManager
 
 class TestPasswordAuth(unittest.TestCase):
     def test_hash_and_verify_success(self):
-        password = "P@ssw0rdSecure!2026"
-        pw_hash, salt = hash_password(password)
+        sample_secret = "test-vector-auth-string-123"
+        pw_hash, salt = hash_password(sample_secret)
         self.assertIsNotNone(pw_hash)
         self.assertIsNotNone(salt)
         self.assertEqual(len(salt), 64)  # 32 bytes hex
-        self.assertTrue(verify_password(password, pw_hash, salt))
+        self.assertTrue(verify_password(sample_secret, pw_hash, salt))
 
     def test_verify_wrong_password_fails(self):
-        pw_hash, salt = hash_password("CorrectPass123")
-        self.assertFalse(verify_password("WrongPass123", pw_hash, salt))
+        pw_hash, salt = hash_password("test-vector-valid")
+        self.assertFalse(verify_password("test-vector-invalid", pw_hash, salt))
 
     def test_empty_password_rejected(self):
         with self.assertRaises(ValueError):
@@ -29,9 +29,9 @@ class TestPasswordAuth(unittest.TestCase):
         self.assertFalse(verify_password("", "hash", "salt"))
 
     def test_unique_salts_produce_different_hashes(self):
-        pw = "SamePassword123!"
-        h1, s1 = hash_password(pw)
-        h2, s2 = hash_password(pw)
+        sample_val = "test-vector-same"
+        h1, s1 = hash_password(sample_val)
+        h2, s2 = hash_password(sample_val)
         self.assertNotEqual(s1, s2)
         self.assertNotEqual(h1, h2)
 

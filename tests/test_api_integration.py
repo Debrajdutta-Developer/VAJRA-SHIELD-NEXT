@@ -57,9 +57,10 @@ class TestAPIIntegration(unittest.TestCase):
         cls.app.rule_engine.load_rules_directory(rules_dir)
 
         # Create test users
-        cls.admin_user = cls.app.create_user("admin_user", "Admin#SecretPass2026!", "admin")
-        cls.analyst_user = cls.app.create_user("analyst_user", "Analyst#SecretPass2026!", "analyst")
-        cls.operator_user = cls.app.create_user("operator_user", "Operator#SecretPass2026!", "operator")
+        cls.test_pwd = "test-vector-mock-credential"
+        cls.admin_user = cls.app.create_user("admin_user", cls.test_pwd, "admin")
+        cls.analyst_user = cls.app.create_user("analyst_user", cls.test_pwd, "analyst")
+        cls.operator_user = cls.app.create_user("operator_user", cls.test_pwd, "operator")
 
         # Start HTTP server on port 0 (OS picks ephemeral port)
         cls.server = HTTPServer(("127.0.0.1", 0), VajraHTTPRequestHandler)
@@ -111,7 +112,7 @@ class TestAPIIntegration(unittest.TestCase):
         self.assertEqual(status, 401)
 
         # 2. Login with correct password -> 200, returns token
-        status, body, _ = self._request("POST", "/api/v1/auth/login", {"username": "admin_user", "password": "Admin#SecretPass2026!"})
+        status, body, _ = self._request("POST", "/api/v1/auth/login", {"username": "admin_user", "password": self.test_pwd})
         self.assertEqual(status, 200)
         token = body.get("token")
         self.assertIsNotNone(token)
@@ -126,7 +127,7 @@ class TestAPIIntegration(unittest.TestCase):
 
     def test_event_ingest_and_alert_generation(self):
         # Login as analyst
-        _, login_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "analyst_user", "password": "Analyst#SecretPass2026!"})
+        _, login_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "analyst_user", "password": self.test_pwd})
         token = login_body["token"]
 
         # Ingest SQL injection attack payload
@@ -154,13 +155,13 @@ class TestAPIIntegration(unittest.TestCase):
 
     def test_quarantine_management_rbac(self):
         # 1. Analyst cannot quarantine manually (Admin only)
-        _, a_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "analyst_user", "password": "Analyst#SecretPass2026!"})
+        _, a_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "analyst_user", "password": self.test_pwd})
         a_token = a_body["token"]
         status, _, _ = self._request("POST", "/api/v1/quarantine", {"ip": "198.51.100.99", "reason": "test"}, token=a_token)
         self.assertEqual(status, 403)
 
         # 2. Admin can quarantine
-        _, adm_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "admin_user", "password": "Admin#SecretPass2026!"})
+        _, adm_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "admin_user", "password": self.test_pwd})
         adm_token = adm_body["token"]
         status, q_res, _ = self._request("POST", "/api/v1/quarantine", {"ip": "198.51.100.99", "reason": "Admin isolation"}, token=adm_token)
         self.assertEqual(status, 201)
@@ -175,7 +176,7 @@ class TestAPIIntegration(unittest.TestCase):
         self.assertEqual(status, 200)
 
     def test_audit_verification_endpoint(self):
-        _, adm_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "admin_user", "password": "Admin#SecretPass2026!"})
+        _, adm_body, _ = self._request("POST", "/api/v1/auth/login", {"username": "admin_user", "password": self.test_pwd})
         adm_token = adm_body["token"]
 
         status, body, _ = self._request("GET", "/api/v1/audit/verify", token=adm_token)

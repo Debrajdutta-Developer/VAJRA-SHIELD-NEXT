@@ -30,7 +30,7 @@ def main() -> int:
     parser.add_argument("--init-db", action="store_true", help="Apply pending database migrations and exit")
     parser.add_argument("--create-admin", action="store_true", help="Bootstrap admin account")
     parser.add_argument("--username", default="secadmin", help="Admin username")
-    parser.add_argument("--password", default="VajraShield#SecurePass2026", help="Admin password")
+    parser.add_argument("--password", default=None, help="Admin password (generated securely if omitted)")
 
     args = parser.parse_args()
     config = VajraConfig.from_env(env_file=args.env_file)
@@ -50,9 +50,11 @@ def main() -> int:
 
     # 3. Create initial admin if requested
     if args.create_admin:
+        import secrets
+        admin_pass = args.password or secrets.token_urlsafe(16)
         try:
-            app.create_user(args.username, args.password, "admin")
-            logger.info("Created admin user '%s'", args.username)
+            app.create_user(args.username, admin_pass, "admin")
+            logger.info("Created admin user '%s' with password: %s", args.username, admin_pass)
         except Exception as e:
             logger.warning("User creation note: %s", e)
         if args.init_db:
